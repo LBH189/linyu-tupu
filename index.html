@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>林语图谱 · 中国树木志 — 把中国森林读成一本志书</title>
+<meta name="description" content="把中国森林读成一本志书：省是一卷，市是一篇，县是一页。中国省、市、县三级 3D 地图，真实地势与板块厚度；只收录中国存在的树种，每条知识表述桥接植物智、志书文献、植物科学数据中心、国家林草种质资源库与各省乡土树种名录。">
+<meta name="theme-color" content="#07120c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="林语图谱 · 中国树木志 — 把中国森林读成一本志书">
+<meta property="og:description" content="把中国森林读成一本志书：省是一卷，市是一篇，县是一页。点开你所在的县，看见这个县有分布记录的树种——有的县十几条，有的上百条；每个名字后面都有一处可以核对的注。">
+<meta property="og:image" content="assets/logo/mark-256.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="林语图谱 · 中国树木志 — 把中国森林读成一本志书">
+<meta name="twitter:description" content="把中国森林读成一本志书：省是一卷，市是一篇，县是一页。一点开，就是一棵树的注。">
+<meta name="twitter:image" content="assets/logo/mark-256.png">
+<link rel="stylesheet" href="styles.css?v=20261199">
+<link rel="icon" type="image/png" href="assets/logo/mark-64.png">
+</head>
+<body>
+
+<!-- 首屏加载进度 -->
+<div class="boot" id="boot" role="status" aria-label="加载进度">
+  <div class="boot-in">
+    <img class="boot-mark" src="assets/logo/mark-256.png" alt="" width="54" height="54">
+    <b>林语图谱</b>
+    <small>中国树木志 · FLORA OF CHINA</small>
+    <div class="boot-bar"><i id="bootBar"></i></div>
+    <span id="bootStage">正在连接地表纹理…</span>
+  </div>
+</div>
+
+<!-- 环境背景层 -->
+<div class="ambient" aria-hidden="true">
+  <div class="aurora aurora-a"></div>
+  <div class="aurora aurora-b"></div>
+  <div class="aurora aurora-c"></div>
+  <div class="grain"></div>
+</div>
+
+<!-- 固定导航 -->
+<header class="nav" id="nav">
+  <a class="brand" href="#atlas">
+    <img class="brand-mark" src="assets/logo/mark-256.png" alt="林语图谱" width="32" height="32">
+    <span class="brand-text">林语图谱<small>中国树木志 · FLORA OF CHINA</small></span>
+  </a>
+  <nav class="nav-links" aria-label="主导航">
+    <a href="#atlas" class="nav-link is-active" data-spy="atlas">图谱</a>
+    <a href="#kb" class="nav-link" data-spy="kb">知识库<span class="nav-long"> · 名录</span></a>
+    <a href="#quiz" class="nav-link" data-spy="quiz">知识挑战</a>
+    <a href="#garden" class="nav-link" data-spy="garden">我的小世界</a>
+    <a href="#about" class="nav-link" data-spy="about">关于</a>
+  </nav>
+  <div class="nav-right">
+    <button class="user-chip" id="userBtn" aria-haspopup="dialog" aria-expanded="false" title="登录 / 个人中心">
+      <span class="uc-av" id="ucAv" aria-hidden="true"></span>
+      <span class="uc-name" id="ucName">登录</span>
+    </button>
+    <button class="icon-btn" id="soundBtn" aria-label="切换声音" title="声音：开">
+      <svg viewBox="0 0 24 24" class="ic-on"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24" class="ic-off"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+<!-- ============ 图谱主区 ============ -->
+<section class="atlas" id="atlas">
+  <canvas id="map" tabindex="0" aria-label="可交互中国省市县三级 3D 地图：左键拖动自由晃动版图（左右转 + 俯仰），Shift 或右键拖动平移，滚轮对准光标缩放；单击省份即抬升并自动进入下级。聚焦后方向键平移、Enter 进入、加减号缩放"></canvas>
+
+  <div class="search-dock" id="searchDock">
+    <div class="search-box sp-box">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="sp-ico"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="spSearch" placeholder="搜索树种、科属或分布省份" autocomplete="off" aria-label="搜索树种：中文名、学名、科属、别名或分布省份" aria-controls="spResults" aria-expanded="false">
+      <button type="button" class="sp-clear" id="spClear" title="清空搜索" aria-label="清空搜索" hidden>×</button>
+    </div>
+    <div class="sp-res" id="spResults" role="listbox" aria-label="树种搜索结果" hidden></div>
+  </div>
+
+  <div class="atlas-head">
+    <p class="eyebrow reveal">林语图谱 · 中国树木志</p>
+    <h1 class="reveal d1">把中国森林<br><em>读成一本志书</em></h1>
+    <p class="lede reveal d2"><span class="desktop-copy">一县一卷，一树一注：省是一卷，市是一篇，县是一页。点开你所在的县，看见这个县有分布记录的树种——有的县十几条，有的上百条；每个名字后面都有一处可以核对的注。知识库还可检索 2026 版名录中的 36,912 个维管植物种级接受名。</span><span class="mobile-copy">点开省、市、县，看这里有记录哪些树种。<br>一树一注，出处可查。</span></p>
+    <button type="button" class="btn ghost atlas-favorites" id="homeFavorites" aria-haspopup="dialog" aria-controls="favoritesModal">我的收藏</button>
+  </div>
+
+  <div class="map-hint" id="mapHint">
+    <span class="dot"></span><span class="desktop-copy">拖动晃动版图 · Shift / 右键拖动平移 · 滚轮对准光标缩放 · 点省份直接进入</span><span class="mobile-copy">拖动旋转 · 点省份进入 · ＋ / － 缩放</span>
+  </div>
+
+  <nav class="crumbs" id="crumbs" aria-label="行政区划路径"></nav>
+
+  <div class="atlas-belts" id="belts"><div class="belt-strip" id="beltStrip" role="group" aria-label="八条林带快速索引"></div></div>
+  <div class="map-tools">
+    <button class="tool-btn" id="zoomIn" title="放大" aria-label="放大">＋</button>
+    <button class="tool-btn" id="zoomOut" title="缩小" aria-label="缩小">－</button>
+    <button class="tool-btn wide" id="resetView" title="复位视图">复位</button>
+  </div>
+
+  <span class="admin-chip" id="adminChip" hidden>下级区划加载中…</span>
+
+  <button class="cn-toggle" id="cnToggle" type="button" aria-expanded="false" aria-controls="cnConsole">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>
+    <span class="ct-label">地图控制台</span>
+  </button>
+  <aside class="surface-console cn-console" id="cnConsole" aria-label="中国地图控制台">
+    <header class="sc-head"><b>中国地图控制台</b><small>CHINA PLATE CONSOLE</small></header>
+    <button class="cn-close" id="cnClose" type="button" aria-label="收起控制台">×</button>
+    <div class="sc-scroll">
+      <div class="sc-card sc-note">拖动版图<b>自由晃动</b>（左右转 + 俯仰）· <b>右键 / Shift</b> 拖动<b>平移</b> · 滚轮<b>对准光标</b>缩放 · 单击省份<b>抬升并直接进入</b>市 / 县。聚焦画布后：<b>方向键</b>平移、<b>Enter</b> 进入、<b>＋/－</b> 缩放、<b>Esc</b> 返回上级。</div>
+      <p class="sc-sec">显示 · DISPLAY</p>
+      <div class="sc-card sc-togs" role="group" aria-label="图层开关">
+        <button class="sc-tog on" id="cLabels" aria-pressed="true">地名</button>
+        <button class="sc-tog on" id="cStrata" aria-pressed="true">地层线</button>
+        <button class="sc-tog on" id="cOutline" aria-pressed="true">黄描边</button>
+        <button class="sc-tog" id="cCities" aria-pressed="false">市界</button>
+        <button class="sc-tog on" id="cRivers" aria-pressed="true">河流</button>
+        <button class="sc-tog on" id="cTerrain" aria-pressed="true">地形名</button>
+        <button class="sc-tog" id="cForest" aria-pressed="false">森林类型</button>
+      </div>
+      <div class="sc-card forest-legend" id="forestLegend" hidden aria-label="森林类型图例"></div>
+      <div class="sc-card sc-actions">
+        <button class="sc-btn primary" id="cEnter">进入下级 ↧</button>
+        <button class="sc-btn" id="cBack">返回上级 ↰</button>
+      </div>
+      <div class="sc-card sc-actions">
+        <button class="sc-btn" id="cReset">复位</button>
+        <button class="sc-btn" id="cShare">复制链接</button>
+        <button class="sc-btn" id="cExport">导出快照</button>
+      </div>
+      <div class="sc-card elev-legend show" aria-label="海拔分层设色图例">
+        <p class="elev-title">海拔 · 分层设色 <span>METERS</span></p>
+        <div class="elev-bar"></div>
+        <div class="elev-ticks"><span>0</span><span>1000</span><span>2500</span><span>4000</span><span>6000+</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="map-tip" id="mapTip" role="status"></div>
+
+  <!-- 区域抽屉 -->
+  <aside class="drawer" id="drawer" aria-labelledby="drawerTitle">
+    <button type="button" class="drawer-grip" id="drawerGrip" aria-pressed="false" aria-label="上拉或点击展开树种面板">上拉展开</button>
+    <header class="drawer-head">
+      <div>
+        <p class="drawer-realm" id="drawerRealm"></p>
+        <h2 id="drawerTitle">—</h2>
+        <p class="drawer-en" id="drawerEn"></p>
+      </div>
+      <button class="icon-btn drawer-size-btn" id="drawerExpand" aria-label="放大窗口" title="放大窗口" aria-pressed="false">＋</button>
+      <button class="icon-btn drawer-size-btn" id="drawerFullscreen" aria-label="全屏窗口" title="全屏窗口" aria-pressed="false">⛶</button>
+      <button class="icon-btn" id="drawerShare" aria-label="复制当前视图链接" title="复制当前视图链接">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1.5 1.5M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6L12.5 17.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn close" id="drawerClose" aria-label="关闭">✕</button>
+    </header>
+    <div class="drawer-note" id="drawerNote"></div>
+    <button class="drawer-back" id="drawerBack" hidden>← 返回上一级</button>
+    <div class="drawer-list" id="drawerList"></div>
+    <button class="drawer-resize" id="drawerResize" aria-label="拖动调整窗口宽度和高度" title="向左上拖动可放大、拉长窗口"></button>
+  </aside>
+</section>
+
+<!-- ============ 知识库 · 名录（同库融合 · 双视图） ============ -->
+<section class="kb kb-merged" id="kb" data-mode="kb">
+  <div class="section-head">
+    <p class="eyebrow reveal">KNOWLEDGE BASE × CATALOG 2026 · 官方出处</p>
+    <h2 class="reveal d1">知识库 · 名录 <em>· 一处检索，多源互证</em></h2>
+    <p class="lede reveal d2">从树木到草本、蕨类与石松类，名录覆盖《中国生物物种名录》2026 版收录的 <b id="catTotalInline">36,912</b> 个维管植物种级接受名。这里桥接植物智、《中国植物志》、植物科学数据中心、国家林草种质资源库及标本与图像库，可按物种查阅官方资料。精选树种提供形态、分布、用途和保护信息，其余物种保留名录信息与官方查阅入口。</p>
+  </div>
+  <div class="kb-sources reveal d3" aria-label="官方数据来源">
+    <a class="kb-src" href="https://www.iplant.cn/" target="_blank" rel="noopener"><b>① 植物智 iPlant</b><small>中科院植物所 · 物种百科 / 县级分布 / 拉丁名核对</small></a>
+    <a class="kb-src" href="https://www.iplant.cn/frps" target="_blank" rel="noopener"><b>② FRPS 志书原文</b><small>在线原文 · 形态 / 产地 / 生境权威表述</small></a>
+    <a class="kb-src" href="https://www.plantplus.cn/" target="_blank" rel="noopener"><b>③ 植物科学数据中心</b><small>植被图 · 物种精准分布 · 标本记录</small></a>
+    <a class="kb-src" href="https://www.nfgrp.cn/" target="_blank" rel="noopener"><b>④ 国家林草种质资源库</b><small>林草物种库 · 双碳树种库 · 林木良种库</small></a>
+    <a class="kb-src" href="https://www.forestry.gov.cn/c/www/xtsz.jhtml" target="_blank" rel="noopener"><b>⑤ 乡土树种名录</b><small>国家林草局汇总 · 各省推荐名录（含河南）</small></a>
+    <a class="kb-src" href="http://www.sp2000.org.cn/browse/browse_by_classification" target="_blank" rel="noopener"><b>⑥ 物种2000 名录</b><small>中国节点 · 2026 版全部接受名</small></a>
+    <a class="kb-src" href="https://ppbc.iplant.cn/" target="_blank" rel="noopener"><b>⑦ PPBC 图像库</b><small>中国植物图像库 · 实拍影像</small></a>
+    <a class="kb-src" href="https://www.cvh.ac.cn/" target="_blank" rel="noopener"><b>⑧ CVH 标本馆</b><small>中国数字植物标本馆 · 腊叶标本</small></a>
+  </div>
+
+  <div class="kb-modes reveal d3" role="tablist" aria-label="知识库与名录视图切换">
+    <button class="kb-mode is-on" id="modeKb" type="button" role="tab" aria-selected="true" aria-controls="kbPaneKb"><b>精选知识卡</b><small>照片 · 形态 / 分布 / 用途 · 逐条出处芯片</small></button>
+    <button class="kb-mode" id="modeCat" type="button" role="tab" aria-selected="false" aria-controls="kbPaneCat"><b>全库名录索引</b><small id="modeCatN">2026 版 · 全部接受名</small></button>
+  </div>
+
+  <div class="kb-controls kb-bar reveal d3">
+    <label class="search-box">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="kbSearch" placeholder="同库检索：中文名、学名、科属或分布省份，例如：马尾松 / Pinus / 松科" autocomplete="off" aria-label="检索知识库与名录：中文名、学名、科属或分布省份">
+      <button type="button" class="sp-clear" id="kbClear" title="清空检索" aria-label="清空检索" hidden>×</button>
+    </label>
+  </div>
+
+  <div id="kbPaneKb" role="tabpanel" aria-labelledby="modeKb">
+    <div class="kb-controls">
+      <select class="kb-select" id="kbProv" aria-label="按分布省份筛选"></select>
+      <select class="kb-select" id="kbFam" aria-label="按科筛选"></select>
+      <div class="chip-row" id="kbProt" role="group" aria-label="按保护级别筛选"></div>
+    </div>
+    <p class="lib-count" id="kbCount"></p><span class="kb-sync" id="kbSync"></span>
+    <p class="lib-count" id="kbDataStatus" role="status"></p>
+    <div class="kb-grid" id="kbGrid"></div>
+  </div>
+
+  <div id="kbPaneCat" role="tabpanel" aria-labelledby="modeCat" hidden>
+    <div class="cat-controls">
+      <select class="kb-select" id="catFam" aria-label="按科筛选"></select>
+      <select class="kb-select" id="catType" aria-label="按类群筛选"></select>
+      <select class="kb-select" id="catProt" aria-label="按保护级别筛选"></select>
+      <select class="kb-select" id="catOrder" aria-label="排序方式">
+        <option value="latin">按学名 A→Z</option>
+        <option value="fam">按科归置</option>
+        <option value="zh">按中文名</option>
+        <option value="prot">保护级别优先</option>
+      </select>
+    </div>
+    <p class="lib-count" id="catCount" role="status">打开名录时加载完整索引。</p><span class="kb-sync" id="catSync"></span>
+    <div class="cat-list" id="catList" aria-live="polite"></div>
+    <div class="cat-more"><button class="btn ghost" id="catMore" type="button">加载更多</button></div>
+    <p class="cat-note" id="catNote">名录审核日期 2026-05-22 · 抓取日期 2026-11-21。收录范围仅限该版名录维管植物门的种级接受名（种下单元另计）；“名称状态”为名录判定，不代表本站的分类意见。保护级别取自《国家重点保护野生植物名录》（2021 年调整），逐条与名录编号对应，未匹配的种不作级别断言。本地不存该库影像，索引卡只给名录字段与官方入口；形态、照片、标本、志书一律跳官方站点核对。</p>
+  </div>
+</section>
+
+<!-- ============ 知识挑战 · 限时答题 ============ -->
+<section class="quiz" id="quiz">
+  <div class="section-head">
+    <p class="eyebrow reveal">FIELD QUIZ · 限时答题</p>
+    <h2 class="reveal d1">林间挑战 <em>· 限时答对榜</em></h2>
+    <p class="lede reveal d2">三档固定答题时间：1 / 5 / 10 分钟。开局后连续出题、不限题数，答对 +1 积分，每答对 5 题得 1 枚种子。题目均为单项选择，涵盖树木形态、物候、森林培育知识。榜单只按固定时长内答对数排。</p>
+  </div>
+  <div class="quiz-wrap reveal d3">
+    <div class="quiz-col">
+      <div class="quiz-card quiz-start" id="quizStartCard">
+        <div class="qs-top">
+          <div class="qs-player"><span class="qs-role">护林员</span>
+            <b class="qs-name" id="playerName">学者0000</b>
+            <small class="qs-acct" id="qsAcct">未登录 · 成绩只存本机</small></div>
+          <div class="qs-points"><span>我的积分</span><b id="myPoints">0</b></div>
+        </div>
+        <div class="mode-grid" id="modeGrid"></div>
+        <div class="qs-actions">
+          <button class="btn primary big" id="quizStart">开始计时 ▶</button>
+          <button type="button" class="btn ghost" id="quizWrongStart" aria-controls="quizWrongBook">错题本</button>
+          <p class="qs-rule">时间到即收卷 · 不限题数 · 答对 +1 分 · 每 5 题 1 枚种子</p>
+        </div>
+      </div>
+      <div class="quiz-card quiz-play" id="quizPlay" hidden>
+        <div class="quiz-top">
+          <div class="qp-level"><b id="qLevelName">1 分钟</b><span id="qIndex">第 1 题</span></div>
+          <div class="qp-timer" id="qTimerBox"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" class="qt-bg"/><circle cx="20" cy="20" r="16" class="qt-fg" id="qTimerRing"/></svg><b id="qTimer">1:00</b></div>
+          <div class="qp-score"><span>答对</span><b id="qRound">0</b><span>答错</span><b id="qWrong">0</b><span>积分</span><b id="qPoints">0</b></div>
+        </div>
+        <div class="q-progress"><i id="qProgBar"></i></div>
+        <p class="quiz-clue-tag" id="qClueTag">形态描述</p>
+        <p class="quiz-clue" id="qClue">…</p>
+        <div class="quiz-options" id="qOptions"></div>
+        <p class="quiz-feedback" id="qFeedback" role="status"></p>
+        <div class="quiz-tools">
+          <button type="button" class="btn ghost sm" id="quizWrongPlay" aria-controls="quizWrongBook">错题本</button>
+          <button type="button" class="btn ghost sm" id="quizSaveQuestion" aria-pressed="false">收藏本题</button>
+        </div>
+      </div>
+      <div class="quiz-card quiz-result" id="quizResult" hidden>
+        <h3 id="qrTitle">时间到</h3>
+        <p class="qr-summary" id="qrSummary"></p>
+        <div class="qr-seed" id="qrSeed" hidden></div>
+        <div class="qs-actions">
+          <button class="btn primary" id="qrAgain">再答一局</button>
+          <button class="btn ghost" id="qrLevels">换答题时长</button>
+          <button type="button" class="btn ghost" id="quizWrongResult" aria-controls="quizWrongBook">错题本</button>
+          <a class="btn ghost" href="#garden" id="qrGarden">去小世界种植 →</a>
+        </div>
+      </div>
+      <section class="quiz-card" id="quizWrongBook" aria-labelledby="quizWrongTitle" hidden>
+        <div class="quiz-review-head">
+          <h3 id="quizWrongTitle" tabindex="-1">错题本</h3>
+          <button type="button" class="btn ghost sm" id="quizWrongBack">返回挑战</button>
+        </div>
+        <div class="quiz-tools" aria-label="题目分类">
+          <button type="button" class="btn ghost sm" id="quizBookWrong" aria-pressed="true">待复习</button>
+          <button type="button" class="btn ghost sm" id="quizBookSaved" aria-pressed="false">收藏题目</button>
+        </div>
+        <p id="quizWrongSummary" role="status"></p>
+        <div id="quizWrongList" class="quiz-review-list"></div>
+      </section>
+    </div>
+    <aside class="board-card" id="boardCard">
+      <header><b>排行榜</b><small id="boardMode">限时答对榜</small></header>
+      <div class="board-durs" id="boardDurs">
+        <button class="bdur on" data-dur="60" type="button">1 分钟</button>
+        <button class="bdur" data-dur="300" type="button">5 分钟</button>
+        <button class="bdur" data-dur="600" type="button">10 分钟</button>
+      </div>
+      <div class="board-scroll">
+        <table class="board-table"><thead id="boardHead"></thead><tbody id="boardBody"></tbody></table>
+      </div>
+      <p class="board-note" id="boardNote"></p>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ 我的小世界 ============ -->
+<section class="garden" id="garden">
+  <div class="section-head">
+    <p class="eyebrow reveal">MY LITTLE WORLD · 养成</p>
+    <h2 class="reveal d1">我的小世界 <em>· 从种子到冠木</em></h2>
+    <p class="lede reveal d2">答题攒种子，在星球上培育自己的森林。点击下方入口，查看存档明细、挑选种子、兑换道具或了解玩法。</p>
+  </div>
+  <div class="garden-wrap reveal d3">
+    <div class="garden-left">
+      <div class="garden-hud">
+        <button type="button" class="gh-points" data-garden-info="points" aria-haspopup="dialog" aria-controls="gardenInfoModal"><span>可用积分</span><b id="gPoints">0</b></button>
+        <button type="button" class="gh-seeds" data-garden-info="seeds" aria-haspopup="dialog" aria-controls="gardenInfoModal"><span>种子袋</span><b id="gSeedCount">0</b></button>
+        <button type="button" class="gh-vol" data-garden-info="volume" aria-haspopup="dialog" aria-controls="gardenInfoModal"><span>蓄积量</span><b id="gVol">0.00</b><i>m³</i></button>
+        <button type="button" class="gh-vol" data-garden-info="age" aria-haspopup="dialog" aria-controls="gardenInfoModal"><span>总树龄</span><b id="gAge">0</b><i>年</i></button>
+        <button type="button" class="btn god" id="gShop" aria-haspopup="dialog" aria-controls="shopModal">上帝商店</button>
+        <button type="button" class="btn ghost" id="gHelp" data-garden-info="help" aria-haspopup="dialog" aria-controls="gardenInfoModal">玩法说明</button>
+      </div>
+      <div class="grove-stage">
+        <canvas id="groveMap" tabindex="0" aria-label="3D 绿色小世界星球：拖动旋转，点击球面播种"></canvas>
+        <div class="grove-stats">
+          <span>森林覆盖 <b id="gCover">0%</b></span>
+          <span>立木 <b id="gTrees">0</b> 株</span>
+        </div>
+      </div>
+      <p class="garden-hint" id="gardenHint">打开种子袋选择种子，再点击星球表面播种。</p>
+    </div>
+    <div class="garden-mid">
+      <aside class="garden-panel" id="gardenPanel">
+        <h3 id="gpTitle">小世界档案</h3>
+        <p class="gp-sub" id="gpSub">点击星球上已种植的立木，查看它的生长档案。</p>
+        <div class="gp-stage" id="gpStage"></div>
+        <div class="gp-grow" id="gpGrow" hidden>
+          <div class="gp-grow-top"><span id="gpGrowLabel">生长值</span><b id="gpGrowVal">0 / 100</b></div>
+          <div class="gp-bar"><i id="gpBarFill"></i></div>
+        </div>
+        <p class="gp-desc" id="gpDesc"></p>
+        <div class="gp-items" id="gpItems" aria-label="施用生长道具"></div>
+        <div class="gp-actions">
+          <button class="btn primary" id="gpBoost" hidden>续养升级</button>
+          <button class="btn ghost" id="gRemove">移回种子袋</button>
+        </div>
+        <p class="gp-cost" id="gpCost"></p>
+      </aside>
+    </div>
+    <aside class="board-card manor-board" id="manorBoard">
+      <header><b>树龄榜</b><small>小世界总树龄 · 年</small></header>
+      <div class="board-scroll">
+        <table class="board-table"><thead><tr><th>#</th><th>小世界主</th><th>总树龄</th><th>蓄积量</th><th>立木</th></tr></thead><tbody id="manorBody"></tbody></table>
+      </div>
+      <p class="board-note" id="manorMy">我的小世界：总树龄 0 年 · 蓄积量 0.00 m³</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ 关于 ============ -->
+<section class="about" id="about">
+  <div class="about-inner">
+    <div class="about-text">
+      <p class="eyebrow reveal">ABOUT & SOURCES</p>
+      <h2 class="reveal d1">关于这部<em>图谱</em></h2>
+      <p class="reveal d2">「林语图谱」是一份把树种放到地图上的查询工具，只收录中国存在的树种。它不是给专家的，是给想知道"我这儿的树是什么"的人——学生做实习前先看一眼，爬山的路上拍到了想弄明白，写材料的时候要个能核对的出处。中文名、学名与科属归置以《中国生物物种名录》2026 版（物种2000中国节点）为基准，志书卷次依 FRPS 体系；每条知识表述都附官方出处芯片，直达植物智、FRPS 志书原文、植物科学数据中心、国家林草种质资源库与各省乡土树种名录，可逐条核对。</p>
+      <p class="reveal d3">标本影像均为真实摄影并逐张注明出处；省、市、县三级行政区划边界来自阿里云 DataV GeoAtlas 公开数据（与民政部区划代码一致），地势起伏依公开全球高程数据渲染。学习进度保存在你的浏览器本地。</p>
+      <p class="reveal d3">标本影像仅展示来源元数据明确标注 CC0、CC BY 或 CC BY-SA 的照片，逐图列出作者、来源原页、许可记录、核验日期与展示处理。来源未注明许可版本时明确标注，不推定版本；使用或再分发时须遵守原图许可，CC BY-SA 的改作须按同许可分享。未核实授权、带 NC / ND 限制的影像暂停展示，外链也不视为获得授权。</p>
+      <details class="photo-rights" id="photoRightsPanel">
+        <summary>逐图来源与许可清单（含停用记录）</summary>
+        <p class="photo-credit">许可核验不等于作者身份或权利归属的法律保证；再次使用前请核对原站记录。历史未核验原图已移出网站目录备份，不随本站分发；不得将该备份并入参赛包或宣传素材。</p>
+        <div id="photoRightsList" aria-live="polite"></div>
+      </details>
+      <p class="src-note reveal d3">知识表述的官方出处体系：</p>
+      <div class="source-list reveal d3">
+        <a class="source" href="https://www.iplant.cn/" target="_blank" rel="noopener">植物智 iPlant · 中科院植物研究所 ↗</a>
+        <a class="source" href="https://www.iplant.cn/frps" target="_blank" rel="noopener">FRPS 志书在线版 ↗</a>
+        <a class="source" href="https://www.plantplus.cn/" target="_blank" rel="noopener">中科院植物科学数据中心 PlantPlus ↗</a>
+        <a class="source" href="https://www.nfgrp.cn/" target="_blank" rel="noopener">国家林业和草原种质资源库 ↗</a>
+        <a class="source" href="https://www.forestry.gov.cn/c/www/xtsz.jhtml" target="_blank" rel="noopener">国家林草局 · 各省乡土树种名录汇总 ↗</a>
+        <span class="source static">保护级别参照《国家重点保护野生植物名录》(2021)；省级气候 / 海拔依国家区划与公开发布统计</span>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- 名录索引卡：只有名录字段 + 官方入口，不存图、不转述形态 -->
+<div class="detail cat-detail" id="catIndex" role="dialog" aria-modal="true" aria-label="名录索引卡" hidden>
+  <div class="detail-scrim" id="catIndexScrim"></div>
+  <article class="detail-card cat-card">
+    <button class="icon-btn close detail-close" id="catIndexClose" aria-label="关闭索引卡">✕</button>
+    <div class="detail-body cat-body" id="catIndexBody"></div>
+  </article>
+</div>
+
+<footer class="footer">
+  <p>林语图谱 · 中国树木志 — 把树种放到地图上 · 知识表述桥接植物智 / 志书文献 / 林草官方名录</p>
+  <p class="foot-latin">SILVA · SCIENTIA · MEMORIA</p>
+</footer>
+
+<div class="modal" id="gardenInfoModal" role="dialog" aria-modal="true" aria-labelledby="gardenInfoTitle" hidden>
+  <div class="modal-scrim" data-close="garden-info"></div>
+  <div class="modal-card garden-info-card">
+    <button type="button" class="icon-btn close modal-close" id="gardenInfoClose" aria-label="关闭小世界记录">✕</button>
+    <p class="modal-eyebrow">MY LITTLE WORLD</p>
+    <h3 class="modal-title" id="gardenInfoTitle">小世界记录</h3>
+    <div id="gardenInfoBody"></div>
+    <div class="seed-row" id="seedRow" aria-label="种子袋" hidden></div>
+  </div>
+</div>
+
+<!-- ============ 上帝商店 ============ -->
+<div class="modal" id="shopModal" role="dialog" aria-modal="true" aria-labelledby="shopTitle" hidden>
+  <div class="modal-scrim" data-close="shop"></div>
+  <div class="modal-card shop-modal">
+    <button class="icon-btn close modal-close" id="shopClose" aria-label="关闭">✕</button>
+    <p class="modal-eyebrow">GOD STORE · 积分兑换</p>
+    <h3 class="modal-title" id="shopTitle">上帝商店</h3>
+    <div class="shop-list" id="shopList"></div>
+    <p class="shop-note">道具越珍贵，单位积分催长越多；种子萌发只需水。施用后生长值满 100 即进阶。</p>
+  </div>
+</div>
+
+<!-- ============ 物种详情标本卡 ============ -->
+<div class="detail" id="detail" role="dialog" aria-modal="true" aria-label="树种详情" hidden>
+  <div class="detail-scrim" id="detailScrim"></div>
+  <article class="detail-card">
+    <button class="icon-btn close detail-close" id="detailClose" aria-label="关闭详情">✕</button>
+    <div class="detail-visual">
+      <img id="detailPhoto" alt="" onerror="this.hidden=true">
+      <p class="dv-cap" id="detailCap"></p>
+      <div class="specimen-tag">
+        <span id="specNo">SPECIMEN No.000</span>
+        <span id="specRealm"></span>
+      </div>
+      <div class="detail-nav">
+        <button class="tool-btn" id="specPrev" aria-label="上一个树种">←</button>
+        <button class="tool-btn" id="specNext" aria-label="下一个树种">→</button>
+      </div>
+    </div>
+    <div class="detail-body">
+      <p class="detail-fam" id="dFam"></p>
+      <h2 class="detail-name" id="dName"></h2>
+      <p class="detail-latin" id="dLatin"></p>
+      <p class="d-cat-line" id="dCat" hidden></p>
+      <div class="detail-badges" id="dBadges"></div>
+      <dl class="detail-stats" id="dStats"></dl>
+      <div class="detail-gallery" id="dGallery" aria-label="真实摄影图集"></div>
+      <section class="phen-block"><h3>物候节律</h3><div class="phen-row" id="dPhen"></div></section>
+      <div class="detail-sections">
+        <section><h3>形态特征</h3><p id="dMorph"></p></section>
+        <section><h3>分布与生境</h3><p id="dDist"></p></section>
+        <section><h3>价值与文化</h3><p id="dUse"></p></section>
+        <section class="fun"><h3>林间趣闻</h3><p id="dFun"></p></section>
+      </div>
+      <div class="lit-links" id="dLit" aria-label="官方证据文献导航"></div>
+      <div class="detail-actions">
+        <a class="btn primary" id="dFrps" target="_blank" rel="noopener" hidden>查阅志书原文 ↗</a>
+        <button class="btn ghost" id="dFav">收藏</button>
+        <button class="btn ghost" id="dLearn">标记为已学习</button>
+      </div>
+      <p class="detail-frps-note" id="dFrpsNote" hidden></p>
+    </div>
+  </article>
+</div>
+
+<!-- ============ 登录 / 注册 ============ -->
+<div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle" hidden>
+  <div class="modal-scrim" data-close="auth"></div>
+  <div class="modal-card auth-card">
+    <button class="icon-btn close modal-close" id="authClose" aria-label="关闭">✕</button>
+    <p class="modal-eyebrow">LOCAL ACCOUNT · 本机账号</p>
+    <h2 class="modal-title" id="authTitle">登录</h2>
+    <div class="auth-tabs" role="tablist">
+      <button type="button" class="auth-tab on" id="tabLogin" role="tab" aria-selected="true">登录</button>
+      <button type="button" class="auth-tab" id="tabReg" role="tab" aria-selected="false">注册新账号</button>
+    </div>
+    <form id="authForm" autocomplete="off">
+      <label class="afield"><span>用户名 <small>不可重复</small></span>
+        <input id="authUser" maxlength="14" placeholder="2–14 个字符，中英文皆可" autocomplete="username"></label>
+      <label class="afield"><span>密码</span>
+        <input id="authPass" type="password" maxlength="32" placeholder="至少 4 位" autocomplete="current-password"></label>
+      <label class="afield" id="authPass2Wrap" hidden><span>确认密码</span>
+        <input id="authPass2" type="password" maxlength="32" placeholder="再输一次" autocomplete="new-password"></label>
+      <div class="afield" id="authAvWrap" hidden>
+        <span>头像 <small>不选则用默认叶片</small></span>
+        <div class="av-picker" id="avPicker" role="group" aria-label="选择头像"></div>
+        <div class="av-upload-row">
+          <button type="button" class="btn ghost sm" id="avUploadBtn">上传图片</button>
+          <input type="file" id="avFile" accept="image/*" hidden>
+          <span class="av-hint" id="avHint">支持 jpg / png，自动裁成方形</span>
+        </div>
+      </div>
+      <p class="auth-msg" id="authMsg" role="status"></p>
+      <button class="btn primary big auth-submit" id="authSubmit" type="submit">登录</button>
+    </form>
+    <p class="auth-note">账号、密码、头像与进度只保存在本机浏览器（localStorage），不上传服务器：同一台电脑换浏览器或清缓存会丢失，请自行记住账号密码。新注册的账号会继承本机当前已有的学习进度。</p>
+  </div>
+</div>
+
+<!-- ============ 个人中心 ============ -->
+<div class="modal" id="centerModal" role="dialog" aria-modal="true" aria-labelledby="pcName" hidden>
+  <div class="modal-scrim" data-close="center"></div>
+  <div class="modal-card center-card">
+    <button class="icon-btn close modal-close" id="centerClose" aria-label="关闭">✕</button>
+    <header class="pc-head">
+      <span class="pc-av" id="pcAv" aria-hidden="true"></span>
+      <div class="pc-id">
+        <b id="pcName">—</b>
+        <small id="pcMeta"></small>
+      </div>
+      <button class="btn ghost sm" id="pcLogout">退出登录</button>
+    </header>
+    <div class="pc-stats" id="pcStats"></div>
+    <section class="pc-sec">
+      <h3>种子背包 <small id="pcSeedN"></small></h3>
+      <div class="pc-seeds" id="pcSeeds"></div>
+        <p class="pc-tip">去「我的小世界」选一枚种子点球面播种，在「上帝商店」兑换道具催它长成冠木。</p>
+    </section>
+    <section class="pc-sec">
+      <h3>收藏库 <small id="pcFavN"></small></h3>
+      <div class="pc-favs" id="pcFavs"></div>
+    </section>
+    <div class="pc-foot">
+      <span id="pcSince"></span>
+      <button class="btn ghost sm" id="pcSwitch">切换账号</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="favoritesModal" role="dialog" aria-modal="true" aria-labelledby="favoritesTitle" hidden>
+  <div class="modal-scrim" data-close="favorites"></div>
+  <div class="modal-card">
+    <button type="button" class="icon-btn close modal-close" id="favoritesClose" aria-label="关闭收藏">✕</button>
+    <h2 id="favoritesTitle">我的收藏</h2>
+    <div class="pc-favs" id="homeFavList"></div>
+    <button type="button" class="btn ghost sm" id="favoritesLogin" hidden>登录查看收藏</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script defer src="assets/photos.js?v=20261186"></script>
+<script defer src="assets/photo-rights.js?v=20261191"></script>
+<script defer src="data.js?v=20261121"></script>
+<script defer src="assets/elev-grid.js?v=20261139"></script>
+<script defer src="assets/rivers.js?v=20261140"></script>
+<script defer src="forest-zones.js?v=20261193"></script>
+<script defer src="belts.js?v=20261197"></script>
+<script defer src="quizfacts.js?v=20261199"></script>
+<script defer src="quizdata.js?v=20261122"></script>
+<script defer src="cn3d.js?v=20261193"></script>
+<script defer src="grove.js?v=20261178"></script>
+<script defer src="aliases.js?v=20261132"></script>
+<script defer src="app.js?v=20261199"></script>
+<script defer src="kb-live.js?v=20261121"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

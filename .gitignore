@@ -1,0 +1,15 @@
+# 构建 / 打包产物（根目录源码的部署副本，不入库）
+dist/
+
+# 临时草稿与站点导出文件
+.tmp_forum_body.txt
+.*.qoder.site
+
+# 操作系统文件
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# 编辑器 / IDE
+.vscode/
+.idea/

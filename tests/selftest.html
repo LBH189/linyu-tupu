@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>林语图谱 · 回归自测</title>
+<style>
+:root{--bg:#07120c;--bg2:#0d2417;--gold:#f5b942;--gold-hi:#ffe08a;--teal:#2dd4bf;--green:#7fd8a4;--ink:#eef6fa;--ink-faint:rgba(238,246,250,.6);--line:rgba(127,216,164,.18);--bad:#ff6b5e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(120% 90% at 50% 0%,var(--bg2) 0%,var(--bg) 60%);color:var(--ink);font:14px/1.6 "Times New Roman","SimSun","宋体",serif;min-height:100vh;padding:34px 18px 60px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-size:24px;letter-spacing:.12em;color:var(--gold-hi)}
+h1 small{display:block;font-size:10px;letter-spacing:.3em;color:var(--green);margin-top:4px}
+.lede{color:var(--ink-faint);margin:10px 0 18px;font-size:13px}
+.banner{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(120deg,rgba(45,212,191,.10),rgba(245,185,66,.08));margin-bottom:16px}
+.banner .num{font-size:26px;font-weight:700;color:var(--green)}
+.banner .num.bad{color:var(--bad)}
+.banner .txt{font-size:13px;color:var(--ink-faint)}
+.banner button{margin-left:auto;padding:8px 16px;border-radius:99px;border:1px solid rgba(245,185,66,.5);background:rgba(245,185,66,.14);color:var(--gold-hi);font:600 12.5px inherit;letter-spacing:.06em;cursor:pointer}
+.banner button:hover{background:rgba(245,185,66,.26)}
+ul{list-style:none;display:flex;flex-direction:column;gap:7px;max-height:62vh;overflow-y:auto;padding:4px 10px 4px 2px;scrollbar-width:thin;scrollbar-color:rgba(127,216,164,.45) rgba(255,255,255,.05)}
+ul::-webkit-scrollbar{width:8px}
+ul::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:8px}
+ul::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(127,216,164,.5),rgba(45,212,191,.4));border-radius:8px}
+li{display:flex;gap:10px;align-items:flex-start;padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:rgba(8,20,14,.6)}
+li .st{flex:0 0 auto;font-size:11px;font-weight:700;letter-spacing:.08em;padding:2px 9px;border-radius:99px;margin-top:2px}
+li.ok .st{color:#0a1a10;background:var(--green)}
+li.bad .st{color:#2a0b08;background:var(--bad)}
+li.run .st{color:#062018;background:var(--teal)}
+li .nm{font-weight:700;color:var(--ink)}
+li .dt{display:block;font-size:12px;color:var(--ink-faint)}
+li.bad .dt{color:#ffb3ab}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>林语图谱 · 回归自测<small>FLORA OF CHINA · SELF TEST</small></h1>
+  <p class="lede">中国专志数据完整性、三级边界分块结构、官方出处链接格式、资源可达性与脚本语法守卫。静态服务下打开本页自动运行。</p>
+  <div class="banner"><span class="num" id="num">…</span><span class="txt" id="txt">正在运行断言…</span><button id="rerun">重新运行</button></div>
+  <ul id="list"></ul>
+</div>
+<script src="../assets/photos.js"></script>
+<script src="../assets/photo-rights.js"></script>
+<script src="../data.js"></script>
+<script src="../assets/species-ext.js"></script>
+<script src="../forest-zones.js"></script>
+<script src="../belts.js"></script>
+<script src="../quizfacts.js"></script>
+<script src="../quizdata.js"></script>
+<script>
+(function(){
+'use strict';
+var BASE=location.origin+'/';
+var list=document.getElementById('list'),num=document.getElementById('num'),txt=document.getElementById('txt');
+var R={done:false,pass:0,fail:0,fails:[]};
+window.__SELFTEST__=R;
+function row(name){
+  var li=document.createElement('li');li.className='run';
+  li.innerHTML='<span class="st">RUN</span><span><span class="nm"></span><span class="dt">…</span></span>';
+  li.querySelector('.nm').textContent=name;
+  list.appendChild(li);li.scrollIntoView({block:'nearest'});
+  return {
+    ok:function(d){li.className='ok';li.querySelector('.st').textContent='PASS';li.querySelector('.dt').textContent=d||'';R.pass++;fin();},
+    bad:function(d){li.className='bad';li.querySelector('.st').textContent='FAIL';li.querySelector('.dt').textContent=d||'';R.fail++;R.fails.push(name+': '+d);fin();}
+  };
+}
+function fin(){
+  num.textContent=R.pass+' / '+(R.pass+R.fail);
+  num.className='num'+(R.fail?' bad':'');
+  txt.textContent=R.fail?('存在 '+R.fail+' 项失败，见下方红色条目'):'全部断言通过 · 中国专志 / 三级分块 / 官方出处 / 资源 / 语法';
+}
+function head(u){return fetch(BASE+u,{method:'HEAD'}).then(function(r){if(!r.ok)throw new Error(u+' → HTTP '+r.status);return r;});}
+function text(u){return fetch(BASE+u).then(function(r){if(!r.ok)throw new Error(u+' → HTTP '+r.status);return r.text();});}
+function img(u){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i);};i.onerror=function(){rej(new Error('decode fail'));};i.src=u;});}
+function assert(c,m){if(!c)throw new Error(m);}
+function normProv(p){return String(p).replace(/(省|市|壮族自治区|回族自治区|维吾尔自治区|自治区|特别行政区)$/,'');}
+
+async function run(){
+  list.innerHTML='';R.pass=0;R.fail=0;R.fails=[];R.done=false;fin();
+  var t;
+  t=row('森林类型、八条林带与省市县参考一致');
+  try{
+    assert(Object.keys(FOREST_TYPES).length===10,'森林类型数量');
+    assert(Object.keys(FOREST_PROV).length===34,'省级覆盖数量');
+    assert(FOREST_BELTS.length===8,'林带数量');
+    Object.keys(FOREST_PROV).forEach(function(code){assert(FOREST_TYPES[FOREST_PROV[code].t],'未知省级类型 '+code);});
+    Object.keys(FOREST_TYPES).forEach(function(key){assert(FOREST_UI.beltOf(FOREST_TYPES[key].belt),'未知林带 '+key);});
+    FOREST_BELTS.forEach(function(b){
+      assert(b.provinces.every(function(p){return FOREST_PROV[p[0]];}),'代表省域无效 '+b.id);
+      var card=FOREST_UI.card(b.id);
+      ['分布范围','气候','植被型','常见优势种','代表树种','这一带最要紧的是什么','现地调查'].forEach(function(label){assert(card.indexOf(label)>=0,b.id+' 缺少 '+label);});
+    });
+    assert(FOREST_UI.provinceOf('361023')===FOREST_PROV['360000'],'县级未继承所属省');
+    assert(FOREST_UI.provBlock('361023').indexOf('所属省域参考')>=0,'缺少市县边界说明');
+    assert(FOREST_UI.provBlock('100000')==='','全国不应套用某省类型');
+    t.ok('10 类 · 34 省级单元 · 8 林带 · 市县仅作省域参考');
+  }catch(e){t.bad(e.message);}
+  t=row('SPECIES 只收录中国树种且主键唯一');
+  try{
+    var ids={},dup=[],non=[];
+    SPECIES.forEach(function(s){if(ids[s.id])dup.push(s.id);ids[s.id]=1;if(s.cc.indexOf('156')<0)non.push(s.id);});
+    assert(SPECIES.length>=50,'species='+SPECIES.length);
+    assert(!dup.length,'duplicate: '+dup.join(','));
+    assert(!non.length,'non-China: '+non.slice(0,6).join(','));
+    assert(Object.keys(SP_BY_ID).length===SPECIES.length,'SP_BY_ID 未同步');
+    t.ok(SPECIES.length+' 种 · 全部含中国分布 · 无重复 id');
+  }catch(e){t.bad(e.message);}
+  t=row('省域分布 PV 与官方气候校准 PROV_OFFICIAL 覆盖');
+  try{
+    var noPv=SPECIES.filter(function(s){return !s.pv||!s.pv.length;}).map(function(s){return s.id;});
+    assert(!noPv.length,'no pv: '+noPv.slice(0,6).join(','));
+    var provs={};SPECIES.forEach(function(s){s.pv.forEach(function(p){provs[normProv(p)]=1;});});
+    var miss=Object.keys(provs).filter(function(p){return !PROV_OFFICIAL[p];});
+    assert(!miss.length,'no official climate: '+miss.join(','));
+    t.ok(Object.keys(provs).length+' 省域分布 · 气候校准全覆盖');
+  }catch(e){t.bad(e.message);}
+  t=row('展示影像均有逐图作者、许可及核验证据');
+  try{
+    assert(window.PHOTO_RIGHTS&&PHOTO_RIGHTS.checkedAt,'缺少逐图许可索引');
+    var licensed=Object.values(PHOTO_RIGHTS.photos).flat();
+    assert(licensed.length>0,'没有核验通过的影像');
+    licensed.forEach(function(p){
+      assert(p.verified&&p.author&&p.src&&p.licenseEvidence&&p.modifications,'署名证据不完整');
+      assert(/^(cc0|cc-by|cc-by-sa)$/.test(p.licenseCode),'非开放许可：'+p.licenseCode);
+      assert(/^https:\/\//.test(p.f)&&/^https:\/\//.test(p.licenseEvidence),'影像与证据须HTTPS');
+    });
+    t.ok(licensed.length+' 张已核验 · 不启用未知许可或跨树种回退图');
+  }catch(e){t.bad(e.message);}
+  t=row('地区代表树种照片与完整学名匹配');
+  try{
+    var oakPhotos=PHOTO_RIGHTS.photos['quercus-fabricia'];
+    assert(oakPhotos&&oakPhotos.length,'白栎照片未恢复');
+    assert(oakPhotos.every(function(p){return p.taxonName==='Quercus fabri';}),'白栎误用近缘树种照片');
+    var extPhotos=Object.keys(SPECIES_EXT).filter(function(id){return PHOTO_RIGHTS.photos[id];});
+    extPhotos.forEach(function(id){
+      PHOTO_RIGHTS.photos[id].forEach(function(p){
+        assert(p.taxonMatch&&p.taxonMatch.queriedName===SPECIES_EXT[id].latin,'照片学名不对应：'+id);
+        assert(p.taxonMatch.evidence&&p.photoId,'缺少物种匹配证据：'+id);
+      });
+    });
+    t.ok(extPhotos.length+' 种地区补录树种已有核验照片；白栎物种匹配正确');
+  }catch(e){t.bad(e.message);}
+  t=row('题库全中国口径：四选一 · 答案有效 · 无识图题');
+  try{
+    assert(QUIZ&&QUIZ.BANK&&QUIZ.BANK.length>=100,'BANK='+QUIZ.BANK.length);
+    var bad=[];
+    QUIZ.BANK.forEach(function(q){
+      if(q.o.length!==4||new Set(q.o).size!==4)bad.push('四个选项须唯一');
+      if(q.a<0||q.a>=q.o.length)bad.push('a out');
+      if(q.kind==='img')bad.push('识图题');
+      if(!q.text)q.o.forEach(function(id){if(!SP_BY_ID[id])bad.push(id);});
+    });
+    assert(!bad.length,'bad: '+bad.slice(0,6).join(','));
+    t.ok(QUIZ.BANK.length+' 道单项选择题 · 文本与树种选项有效');
+  }catch(e){t.bad(e.message);}
+  t=row('旧照片与PPBC外链不绕过许可检查');
+  try{
+    var app=await text('app.js');
+    assert(/function photosOf\(sp\)\{\s*var rights=window.PHOTO_RIGHTS/.test(app),'缺少统一许可入口');
+    assert(/function spThumb\(sp\)\{\s*var p=mainPhoto\(sp\)/.test(app),'搜索缩略图绕过许可入口');
+    var index=await text('index.html');
+    assert(!/content="assets\/photos\//.test(index),'分享图仍使用未核验照片');
+    assert(!/侵权请联系替换/.test(index),'仍保留免责声明代替许可');
+    t.ok('搜索、详情、收藏统一取许可索引；分享图使用站点标识');
+  }catch(e){t.bad(e.message);}
+  t=row('首屏大数据按需加载且脚本不阻塞解析');
+  try{
+    var html=await text('index.html');
+    assert(!/<script[^>]+src="(?:assets\/(?:coverage|cat2026|tex)|catalog)\.js/.test(html),'大数据仍在首屏脚本列表');
+    var tags=html.match(/<script[^>]+src=[^>]+>/g)||[];
+    assert(tags.every(function(tag){return /\bdefer\b/.test(tag);}), '存在同步阻塞脚本');
+    var ap=await text('app.js');
+    assert(ap.indexOf('(0,eval)')<0&&ap.indexOf('assets/tex.js')<0,'仍有base64纹理脚本解码');
+    t.ok('覆盖数据与名录按需加载；纹理使用二进制资源');
+  }catch(e){t.bad(e.message);}
+  t=row('index.html 引用的本地脚本 / 样式 / 图标可达');
+  try{
+    var html=await text('index.html');
+    var re=/(?:src|href)="([^"#]+)"/g,m,urls=[];
+    while((m=re.exec(html))){var u=m[1];if(!/^(https?:|data:|mailto:)/.test(u))urls.push(u);}
+    urls=urls.filter(function(u,i){return urls.indexOf(u)===i;});
+    for(var i=0;i<urls.length;i++)await head(urls[i]);
+    t.ok(urls.length+' 个本地引用全部 200');
+  }catch(e){t.bad(e.message);}
+  t=row('小世界六个入口均打开弹窗，种子列表不在主界面铺开');
+  try{
+    var gardenDoc=new DOMParser().parseFromString(await text('index.html'),'text/html');
+    var entries=Array.from(gardenDoc.querySelectorAll('.garden-hud>button'));
+    assert(entries.length===6,'小世界入口不是六个按钮');
+    entries.forEach(function(button){
+      assert(button.getAttribute('aria-haspopup')==='dialog','入口缺少弹窗标记');
+      var modal=gardenDoc.getElementById(button.getAttribute('aria-controls'));
+      assert(modal&&modal.getAttribute('role')==='dialog'&&modal.hidden,'弹窗结构或初始状态错误');
+    });
+    assert(!gardenDoc.querySelector('#garden #seedRow'),'种子列表仍在主界面');
+    assert(gardenDoc.querySelector('#gardenInfoModal #seedRow'),'种子袋未移入弹窗');
+    t.ok('积分 / 种子 / 蓄积量 / 树龄 / 商店 / 玩法均为弹窗入口');
+  }catch(e){t.bad(e.message);}
+  t=row('林场模块已移除，林带与树种题库保留');
+  try{
+    var page=await text('index.html'),app=await text('app.js');
+    assert(!/farmLayer|forest-farms|林场/.test(page),'页面仍有林场入口或依赖');
+    assert(!/farmMode|openFarms|FOREST_FARMS/.test(app),'仍有林场运行逻辑');
+    assert(QUIZ_FACTS.length>0&&!QUIZ_FACTS.some(function(q){return /林场|塞罕坝|八步沙/.test(JSON.stringify(q));}),'题库仍有林场内容');
+    assert(page.includes('beltStrip'),'林带入口被误删');
+    t.ok('无林场入口、数据加载及题目；保留八条林带');
+  }catch(e){t.bad(e.message);}
+  t=row('三级边界分块：国 / 省 / 市 chunk 结构正确（环嵌套）');
+  try{
+    var cases=[['100000','province',34],['410000','city',10],['410100','district',5]];
+    var tot=0;
+    for(var i=0;i<cases.length;i++){
+      var src=await text('assets/cn/'+cases[i][0]+'.js');
+      (0,eval)(src);
+      var ch=(window.CN_REG||{})[cases[i][0]];
+      assert(ch&&String(ch.a)===cases[i][0],cases[i][0]+' chunk missing');
+      assert(ch.f&&ch.f.length>=cases[i][2],cases[i][0]+' too few: '+ch.f.length);
+      ch.f.forEach(function(f){
+        assert(f.l===cases[i][1],cases[i][0]+' level '+f.l);
+        assert(f.n&&f.c&&f.c.length===2,cases[i][0]+' meta missing');
+        assert(f.r&&f.r.length,'rings empty');
+        f.r.forEach(function(r){
+          assert(Array.isArray(r)&&Array.isArray(r[0])&&typeof r[0][0]==='number','ring not nested');
+          assert(r.length>=4,'ring too short');
+        });
+      });
+      tot+=ch.f.length;
+    }
+    t.ok('3 级抽样 · '+tot+' 个单元 · 环嵌套正确');
+  }catch(e){t.bad(e.message);}
+  t=row('省级分块可达（DataV 未发布 710000 台湾省下级数据，按省级叶子处理）');
+  try{
+    var src=await text('assets/cn/100000.js');
+    (0,eval)(src);
+    var fs=window.CN_REG[100000].f;
+    var exc=0;
+    for(var i=0;i<fs.length;i++){
+      if(String(fs[i].a)==='710000'){exc++;continue;}
+      await head('assets/cn/'+fs[i].a+'.js');
+    }
+    t.ok((fs.length-exc)+' 个省级分块全部 200 · '+exc+' 个上游未发布（710000 台湾省）');
+  }catch(e){t.bad(e.message);}
+  t=row('地表纹理 earth / elev 解码成功');
+  try{
+    var a=await img(BASE+'assets/earth.webp'),b=await img(BASE+'assets/elevation.jpg');
+    assert(a.naturalWidth>=1024&&b.naturalWidth>=1024,'dims too small');
+    t.ok('earth '+a.naturalWidth+'×'+a.naturalHeight+' · elev '+b.naturalWidth+'×'+b.naturalHeight);
+  }catch(e){t.bad(e.message);}
+  t=row('全部运行时脚本语法编译通过');
+  try{
+    var files=['cn3d.js','grove.js','app.js','belts.js','forest-zones.js','catalog.js','data.js','quizfacts.js','quizdata.js','assets/photos.js','assets/photo-rights.js'];
+    for(var i=0;i<files.length;i++){var src=await text(files[i]);new Function(src);}
+    t.ok(files.length+' 个脚本编译无语法错误');
+  }catch(e){t.bad(e.message);}
+  t=row('官方出处链接格式守卫（八个查阅入口）');
+  try{
+    var ap=await text('app.js'),ix=await text('index.html');
+    assert(/iplant\.cn\/info\/'\+la/.test(ap),'缺植物智物种百科格式');
+    assert(/\?t=z/.test(ap)&&/\?t=f/.test(ap),'缺植物志/分布页签');
+    assert(/plantplus\.cn\/cn\/sp\/'\+la/.test(ap),'缺植物科学数据中心格式');
+    assert(/nfgrp\.cn\/static\/web\/r\/database\.jsp/.test(ap),'缺林草种质资源库');
+    assert(/forestry\.gov\.cn/.test(ap)&&/xtsz\.jhtml/.test(ap),'缺乡土树种名录');
+    assert(/iplant\.cn\/bhzw/.test(ap),'缺保护植物名录');
+    var n=(ix.match(/class="kb-src"/g)||[]).length;
+    assert(n===8,'kb-sources='+n);
+    ['sp2000.org.cn','ppbc.iplant.cn','cvh.ac.cn'].forEach(function(host){assert(ix.includes(host),'缺少来源 '+host);});
+    t.ok('八个官方查阅入口 + 保护名录 · 链接格式在位');
+  }catch(e){t.bad(e.message);}
+  t=row('reduced-motion / 键盘 / 折叠控制台 / 进度结构守卫');
+  try{
+    var cn=await text('cn3d.js'),gv=await text('grove.js'),ix=await text('index.html');
+    assert(/REDUCE/.test(cn),'cn3d.js 缺 REDUCE');
+    assert(/GREDUCE/.test(gv),'grove.js 缺 GREDUCE');
+    assert(/tabindex="0"/.test(ix),'canvas 缺 tabindex');
+    assert(/id="cnConsole"/.test(ix),'缺中国地图控制台');
+    assert(/id="crumbs"/.test(ix),'缺面包屑');
+    assert(/id="boot"/.test(ix),'缺首屏进度');
+    assert(/id="adminChip"/.test(ix),'缺下级加载指示');
+    assert(/id="kb"/.test(ix),'缺知识库区');
+    var tools=(ix.match(/class="sc-card[\s"]/g)||[]).length;
+    assert(tools===6&&/id="forestLegend"/.test(ix),'console tools='+tools);
+    assert(/id="cnToggle"/.test(ix)&&/aria-controls="cnConsole"/.test(ix),'缺控制台折叠入口');
+    t.ok('REDUCE / 键盘 / 控制台 '+tools+' 组工具 / 面包屑 / 进度 / 知识库 均在位');
+  }catch(e){t.bad(e.message);}
+  R.done=true;fin();
+}
+document.getElementById('rerun').onclick=run;
+run();
+})();
+</script>
+</body>
+</html>
